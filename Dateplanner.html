@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>I Have a Question! 💖</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka+One&family=Quicksand:wght=500;700&display=swap');
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background-color: #fff0f3;
+            font-family: 'Quicksand', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Floating Hearts Background */
+        .heart {
+            position: absolute;
+            color: #ffb3c6;
+            animation: floatUp 6s linear infinite;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(110vh) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+        }
+
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 35px;
+            box-shadow: 0 20px 40px rgba(255, 77, 109, 0.2);
+            text-align: center;
+            max-width: 500px;
+            width: 95%;
+            z-index: 10;
+            border: 5px solid #ffccd5;
+        }
+
+        h1, h2 {
+            font-family: 'Fredoka One', cursive;
+            color: #ff4d6d;
+            margin-bottom: 25px;
+            font-size: 1.5rem;
+        }
+
+        .gif-container img {
+            width: 150px;
+            margin-bottom: 15px;
+            border-radius: 15px;
+        }
+
+        /* SEPARATED BUTTON LAYOUT */
+        .btn-container {
+            display: flex;
+            justify-content: space-between; /* Pushes Yes to left, No to right */
+            align-items: center;
+            margin-top: 35px;
+            padding: 0 20px;
+            min-height: 80px;
+        }
+
+        button {
+            font-family: 'Fredoka One', cursive;
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 8px 15px rgba(0,0,0,0.1);
+            /* Keeps the size locked so it never changes */
+            width: 140px; 
+            height: 55px;
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .btn-yes { 
+            background-color: #ff4d6d; 
+            color: white; 
+            transition: transform 0.2s;
+        }
+        .btn-yes:hover { transform: scale(1.1); background-color: #ff758f; }
+
+        .btn-no {
+            background-color: #94a3b8;
+            color: white;
+            transition: none; /* Keeps movement sharp and instant */
+        }
+
+        input, select {
+            width: 100%;
+            padding: 15px;
+            margin: 10px 0;
+            border: 3px solid #ffccd5;
+            border-radius: 20px;
+            font-size: 1rem;
+            outline: none;
+            text-align: center;
+            font-family: 'Quicksand', sans-serif;
+        }
+
+        .btn-next {
+            background-color: #ff758f;
+            color: white;
+            width: 100%;
+            margin-top: 15px;
+        }
+
+        .step { display: none; }
+        .step.active { display: block; animation: popIn 0.4s ease; }
+
+        @keyframes popIn {
+            0% { transform: scale(0.9); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="hearts-container"></div>
+
+    <div class="container">
+        <!-- STEP 1: THE PROPOSAL -->
+        <div class="step active" id="step1">
+            <img src="https://media.tenor.com/On7_S9X_d38AAAAi/mochi-cat.gif" alt="Cute Cat">
+            <h1>Would you like me to date you? 🥺</h1>
+            <div class="btn-container">
+                <button class="btn-yes" onclick="nextStep(2)">Yes!</button>
+                <button class="btn-no" id="noBtn" onmouseover="moveNo()" onclick="moveNo()">No</button>
+            </div>
+        </div>
+
+        <!-- STEP 2: WHERE -->
+        <div class="step" id="step2">
+            <h2>Yay! 😍 Where should we go?</h2>
+            <input type="text" id="place" placeholder="Dream date spot...">
+            <button class="btn-next" onclick="save('place', 'place', 3)">Next ✨</button>
+        </div>
+
+        <!-- STEP 3: WHAT -->
+        <div class="step" id="step3">
+            <h2>What are we eating? 🍕🍰</h2>
+            <input type="text" id="food" placeholder="Your favorite food...">
+            <button class="btn-next" onclick="save('food', 'food', 4)">Next ✨</button>
+        </div>
+
+        <!-- STEP 4: WHEN (CALENDAR) -->
+        <div class="step" id="step4">
+            <h2>Pick a date! 📅</h2>
+            <p style="margin-bottom: 10px; color: #888;">Month / Day / Year</p>
+            <input type="date" id="dateChoice">
+            <button class="btn-next" onclick="save('dateChoice', 'dateChoice', 5)">Next ✨</button>
+        </div>
+
+        <!-- STEP 5: EXTRA QUESTION -->
+        <div class="step" id="step5">
+            <h2>What should I wear? 👔👗</h2>
+            <input type="text" id="outfit" placeholder="Casual, formal, or matching?">
+            <button class="btn-next" onclick="save('outfit', 'outfit', 6)">Next ✨</button>
+        </div>
+
+        <!-- STEP 6: MOOD -->
+        <div class="step" id="step6">
+            <h2>Pick the vibe of the date! ✨</h2>
+            <select id="vibe">
+                <option value="Romantic & Chill">Romantic & Chill</option>
+                <option value="Fun & Adventurous">Fun & Adventurous</option>
+                <option value="Foodie Trip">Foodie Trip</option>
+            </select>
+            <button class="btn-next" onclick="save('vibe', 'vibe', 7)">Finish! 💕</button>
+        </div>
+
+        <!-- FINAL STEP -->
+        <div class="step" id="step7">
+            <img src="https://media.tenor.com/6z99PJ86K8AAAAAi/tkthao219-bubududu.gif" alt="Happy">
+            <h1>It's a Date!</h1>
+            <div id="summary" style="font-size: 1.1rem; color: #555; text-align: left; margin: 20px 0; background: #fff5f7; padding: 15px; border-radius: 15px;"></div>
+            <p>I'm so excited! 🥰</p>
+        </div>
+    </div>
+
+    <script>
+        let responses = {};
+
+        // Runaway button logic
+        function moveNo() {
+            const btn = document.getElementById('noBtn');
+            
+            // Instantly detaches the button to jump around the entire screen area
+            btn.style.position = 'fixed'; 
+            
+            // Calculates random coordinates so it doesn't jump completely off-screen
+            const padding = 20;
+            const newX = Math.random() * (window.innerWidth - btn.clientWidth - padding * 2) + padding;
+            const newY = Math.random() * (window.innerHeight - btn.clientHeight - padding * 2) + padding;
+            
+            btn.style.left = newX + 'px';
+            btn.style.top = newY + 'px';
+        }
+
+        function nextStep(n) {
+            document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+            document.getElementById('step' + n).classList.add('active');
+            
+            if(n === 7) {
+                // Formatting the selected HTML date cleanly
+                let chosenDate = responses.dateChoice;
+                if(chosenDate) {
+                    const dateObj = new Date(chosenDate);
+                    chosenDate = dateObj.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+                }
+
+                const s = document.getElementById('summary');
+                s.innerHTML = `
+                    📍 <b>Where:</b> ${responses.place}<br>
+                    🍴 <b>Food:</b> ${responses.food}<br>
+                    📅 <b>Date:</b> ${chosenDate || 'Not selected'}<br>
+                    👕 <b>Outfit:</b> ${responses.outfit}<br>
+                    ✨ <b>Vibe:</b> ${responses.vibe}
+                `;
+            }
+        }
+
+        function save(key, id, next) {
+            const val = document.getElementById(id).value;
+            if(!val) return alert("You missed a spot! 🥺");
+            responses[key] = val;
+            nextStep(next);
+        }
+
+        // Background Hearts
+        const hContainer = document.getElementById('hearts-container');
+        for (let i = 0; i < 15; i++) {
+            const h = document.createElement('div');
+            h.className = 'heart';
+            h.innerHTML = '❤️';
+            h.style.left = Math.random() * 100 + 'vw';
+            h.style.animationDelay = Math.random() * 5 + 's';
+            hContainer.appendChild(h);
+        }
+    </script>
+</body>
+</html>
